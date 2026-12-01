@@ -34,21 +34,21 @@ function Members() {
     members?.filter((member) => !member?.is_approved).length || 0;
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="mx-auto p-4 sm:p-6 space-y-6">
+    <div className="w-full">
+      <div className="w-full space-y-6">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-xl lg:text-xl font-semibold ">
               Members
             </h1>
-            <p className="text-gray-500 mt-1">Manage your members</p>
+            <p className="text-stone-500 mt-1">Manage your members</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
               <PopoverTrigger asChild>
-                <Button className="bg-primary hover:bg-[var(--primary-hover)] text-white text-sm sm:text-base py-2 px-3 sm:px-4 flex-1 sm:flex-none">
+                <Button className="text-sm flex-1 sm:flex-none">
                   <User className="h-4 w-4 mr-2" /> New Member <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </PopoverTrigger>

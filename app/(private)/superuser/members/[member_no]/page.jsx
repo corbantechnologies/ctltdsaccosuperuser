@@ -18,7 +18,7 @@ export default function SuperuserMemberDetail() {
 
   if (isLoading) return <LoadingSpinner />;
   
-  if (!member) return <div className="p-8 text-center text-slate-500">Member not found</div>;
+  if (!member) return <div className="p-8 text-center text-stone-500">Member not found</div>;
 
   const queryClient = useQueryClient();
   const handleRefetchAll = () => {
@@ -38,17 +38,17 @@ export default function SuperuserMemberDetail() {
   if (member?.is_superuser) activeRoles.push("Superuser");
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-6 space-y-6">
-      <div className="flex justify-between items-center bg-white p-4 rounded shadow-sm border border-slate-200">
+    <div className="w-full space-y-6">
+      <div className="flex justify-between items-center bg-white p-4 rounded shadow-sm border border-stone-200">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">
+          <h1 className="text-xl font-semibold text-stone-900">
             {member?.salutation} {member?.first_name} {member?.last_name}
           </h1>
-          <p className="text-slate-500">{member?.member_no}</p>
+          <p className="text-stone-500">{member?.member_no}</p>
         </div>
         <div className="flex gap-2">
            {activeRoles.map(role => (
-             <Badge key={role} variant="outline" className="bg-slate-100">{role}</Badge>
+             <Badge key={role} variant="outline" className="bg-stone-100">{role}</Badge>
            ))}
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function SuperuserMemberDetail() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <Button onClick={() => setRoleModal(true)} className="bg-[var(--accent)] hover:bg-[#0f2c4a]">
+           <Button variant="outline" onClick={() => setRoleModal(true)} className="hover:bg-[#0f2c4a]">
              Update Member Roles
            </Button>
         </CardContent>

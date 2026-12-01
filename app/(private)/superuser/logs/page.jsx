@@ -55,7 +55,7 @@ export default function AuditLogsPage() {
   };
 
   const getActionColor = (action) => {
-    if (!action) return "bg-gray-100 text-gray-800";
+    if (!action) return "bg-stone-100 text-stone-800";
     if (action.includes("200") || action.includes("201") || action === "LOGIN") return "bg-green-100 text-green-800 border-green-200";
     if (action.includes("400") || action.includes("401") || action.includes("403") || action.includes("404")) return "bg-amber-100 text-amber-800 border-amber-200";
     if (action.includes("500") || action.includes("ERROR")) return "bg-red-100 text-red-800 border-red-200";
@@ -64,23 +64,23 @@ export default function AuditLogsPage() {
 
   if (isLoading) return (
     <div className="flex justify-center items-center min-h-[50vh]">
-      <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
+      <Loader2 className="h-8 w-8 animate-spin text-stone-500" />
     </div>
   );
   if (error) return <div className="text-red-500">Error loading audit logs.</div>;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-slate-900">System Audit Logs</h1>
+      <h1 className="text-xl font-semibold text-stone-900">System Audit Logs</h1>
       
       {/* Filters */}
-      <div className="bg-white p-4 rounded shadow border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="bg-white p-4 rounded shadow-sm border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
-          <Label htmlFor="search" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="search" className="text-sm font-medium text-stone-700">
             Text Search
           </Label>
           <div className="relative mt-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-stone-500" />
             <Input
               id="search"
               placeholder="Action, Module, Desc..."
@@ -94,11 +94,11 @@ export default function AuditLogsPage() {
           </div>
         </div>
         <div>
-          <Label htmlFor="userSearch" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="userSearch" className="text-sm font-medium text-stone-700">
             User Search
           </Label>
           <div className="relative mt-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-stone-500" />
             <Input
               id="userSearch"
               placeholder="Name or Member No..."
@@ -112,7 +112,7 @@ export default function AuditLogsPage() {
           </div>
         </div>
         <div>
-          <Label htmlFor="specificDate" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="specificDate" className="text-sm font-medium text-stone-700">
             Specific Date
           </Label>
           <Input
@@ -131,7 +131,7 @@ export default function AuditLogsPage() {
           />
         </div>
         <div>
-          <Label htmlFor="startDate" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="startDate" className="text-sm font-medium text-stone-700">
             Start Date
           </Label>
           <Input
@@ -147,7 +147,7 @@ export default function AuditLogsPage() {
           />
         </div>
         <div>
-          <Label htmlFor="endDate" className="text-sm font-medium text-gray-700">
+          <Label htmlFor="endDate" className="text-sm font-medium text-stone-700">
             End Date
           </Label>
           <Input
@@ -165,23 +165,23 @@ export default function AuditLogsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded shadow border overflow-hidden">
+      <div className="bg-white rounded shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                  <TableHead className="text-black font-semibold">Timestamp</TableHead>
-                  <TableHead className="text-black font-semibold">User</TableHead>
-                  <TableHead className="text-black font-semibold">Action</TableHead>
-                  <TableHead className="text-black font-semibold">Module</TableHead>
-                  <TableHead className="text-black font-semibold">IP Address</TableHead>
-                  <TableHead className="text-black font-semibold text-right">Details</TableHead>
+                  <TableHead>Timestamp</TableHead>
+                  <TableHead>User</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Module</TableHead>
+                  <TableHead>IP Address</TableHead>
+                  <TableHead className="text-right">Details</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {paginatedLogs.map((log) => (
-                  <TableRow key={log.id} className="hover:bg-slate-50 transition-colors">
-                    <TableCell className="whitespace-nowrap font-medium text-slate-600 text-sm">
+                  <TableRow key={log.id} className="hover:bg-stone-50 transition-colors">
+                    <TableCell className="whitespace-nowrap font-medium text-stone-600 text-sm">
                       {format(new Date(log.created_at), "MMM d, yyyy HH:mm:ss")}
                     </TableCell>
                     <TableCell>
@@ -193,11 +193,11 @@ export default function AuditLogsPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <span className="bg-slate-100 text-slate-700 px-2 py-1 rounded text-xs font-semibold tracking-wide uppercase">
+                      <span className="bg-stone-100 text-stone-700 px-2 py-1 rounded text-xs font-semibold tracking-wide uppercase">
                         {log.module}
                       </span>
                     </TableCell>
-                    <TableCell className="text-slate-500 text-sm font-mono">{log.ip_address || "N/A"}</TableCell>
+                    <TableCell className="text-stone-500 text-sm font-mono">{log.ip_address || "N/A"}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" onClick={() => setSelectedLog(log)}>
                         View Details
@@ -207,7 +207,7 @@ export default function AuditLogsPage() {
                 ))}
                 {(!paginatedLogs || paginatedLogs.length === 0) && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-slate-500">No logs found.</TableCell>
+                    <TableCell colSpan={6} className="text-center py-8 text-stone-500">No logs found.</TableCell>
                   </TableRow>
                 )}
             </TableBody>
@@ -216,9 +216,9 @@ export default function AuditLogsPage() {
 
         {/* Pagination Controls */}
         {totalCount > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-gray-200">
-            <p className="text-sm text-gray-600 font-medium">
-              Showing <span className="text-gray-900">{paginatedLogs.length}</span> of <span className="text-gray-900">{totalCount}</span> logs
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 border-t border-stone-200">
+            <p className="text-sm text-stone-600 font-medium">
+              Showing <span className="text-stone-900">{paginatedLogs.length}</span> of <span className="text-stone-900">{totalCount}</span> logs
             </p>
             <div className="flex gap-2 flex-wrap items-center">
               <Button
@@ -226,7 +226,6 @@ export default function AuditLogsPage() {
                 size="sm"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="border-black text-black hover:bg-gray-100"
               >
                 Previous
               </Button>
@@ -235,7 +234,7 @@ export default function AuditLogsPage() {
                 .map((page, index, array) => (
                   <React.Fragment key={page}>
                     {index > 0 && array[index - 1] !== page - 1 && (
-                      <span className="px-2 py-1 text-gray-500">...</span>
+                      <span className="px-2 py-1 text-stone-500">...</span>
                     )}
                     <Button
                       variant={currentPage === page ? "default" : "outline"}
@@ -244,7 +243,7 @@ export default function AuditLogsPage() {
                       className={
                         currentPage === page
                           ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
-                          : "border-black text-black hover:bg-gray-100"
+                          : "border-stone-300 text-stone-900 hover:bg-stone-100"
                       }
                     >
                       {page}
@@ -256,7 +255,6 @@ export default function AuditLogsPage() {
                 size="sm"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="border-black text-black hover:bg-gray-100"
               >
                 Next
               </Button>
@@ -278,25 +276,25 @@ export default function AuditLogsPage() {
             <div className="p-4 overflow-y-auto space-y-6 flex-1">
               <div className="grid grid-cols-2 gap-4 border-b pb-4">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">Action</p>
+                  <p className="text-xs text-stone-500 uppercase tracking-wider font-semibold">Action</p>
                   <Badge variant="outline" className={`mt-1 ${getActionColor(selectedLog.action)}`}>
                     {selectedLog.action}
                   </Badge>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">User</p>
+                  <p className="text-xs text-stone-500 uppercase tracking-wider font-semibold">User</p>
                   <p className="font-medium mt-1">{selectedLog.user_name || "System"} ({selectedLog.user_member_no || "N/A"})</p>
                 </div>
               </div>
               
-              <div className="border-b pb-4 bg-slate-50 p-4 rounded border">
-                <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Description</p>
-                <p className="text-slate-800 text-sm leading-relaxed">{selectedLog.description || "No description provided."}</p>
+              <div className="border-b pb-4 bg-stone-50 p-4 rounded border">
+                <p className="text-xs text-stone-500 uppercase tracking-wider font-semibold mb-2">Description</p>
+                <p className="text-stone-800 text-sm leading-relaxed">{selectedLog.description || "No description provided."}</p>
               </div>
               
               <div>
-                <h4 className="text-sm font-semibold text-slate-800 mb-2 border-b pb-1">Request Payload</h4>
-                <div className="bg-slate-900 rounded p-4 overflow-x-auto">
+                <h4 className="text-sm font-semibold text-stone-800 mb-2 border-b pb-1">Request Payload</h4>
+                <div className="bg-stone-900 rounded p-4 overflow-x-auto">
                   <pre className="text-green-400 text-xs font-mono">
                     {selectedLog.request_payload 
                       ? JSON.stringify(selectedLog.request_payload, null, 2) 
@@ -306,8 +304,8 @@ export default function AuditLogsPage() {
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold text-slate-800 mb-2 border-b pb-1">Response Payload</h4>
-                <div className="bg-slate-900 rounded p-4 overflow-x-auto">
+                <h4 className="text-sm font-semibold text-stone-800 mb-2 border-b pb-1">Response Payload</h4>
+                <div className="bg-stone-900 rounded p-4 overflow-x-auto">
                   <pre className="text-blue-400 text-xs font-mono">
                     {selectedLog.response_payload 
                       ? JSON.stringify(selectedLog.response_payload, null, 2) 

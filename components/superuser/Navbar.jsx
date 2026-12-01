@@ -1,153 +1,239 @@
 "use client";
-
-import { Button } from "@/components/ui/button";
-import { Menu as MenuIcon, X as XIcon, ChevronDown, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { signOut } from "next-auth/react";
-import React, { useState } from "react";
 import { SACCO_CONFIG } from "@/lib/sacco-config";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  ArrowDownToLine,
+  ArrowLeftRight,
+  BookOpen,
+  Building2,
+  CalendarCheck,
+  CalendarRange,
+  ChevronDown,
+  Coins,
+  FileBarChart,
+  FileText,
+  Gauge,
+  HandCoins,
+  History,
+  Landmark,
+  LayoutDashboard,
+  LifeBuoy,
+  ListTree,
+  LogOut,
+  Menu as MenuIcon,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PiggyBank,
+  Receipt,
+  Scale,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Tags,
+  UploadCloud,
+  UserPlus,
+  UserRound,
+  Users,
+  Wallet,
+  Wrench,
+  X as XIcon,
+} from "lucide-react";
 import SupportCount from "@/components/support/SupportCount";
 
-const MENU_LINKS = [
-  { label: "Dashboard", href: "/superuser/dashboard" },
-  { label: "Support Desk", href: "/superuser/support", count: true },
+// ─── Sidebar state (hidden on wide screens, remembered in this browser) ───────
+export const SidebarContext = createContext({ isCollapsed: false, toggle: () => {} });
+export const useSidebar = () => useContext(SidebarContext);
+
+export function SidebarProvider({ children }) {
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    try { return typeof window !== "undefined" && JSON.parse(localStorage.getItem("sacco-superuser-sidebar-collapsed") || "false"); } catch { return false; }
+  });
+  const toggle = () =>
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try { localStorage.setItem("sacco-superuser-sidebar-collapsed", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  return <SidebarContext.Provider value={{ isCollapsed, toggle }}>{children}</SidebarContext.Provider>;
+}
+
+// ─── Menu ──────────────────────────────────────────────────────────────────────
+// Built when the menu renders, so it follows the SACCO Settings switches.
+const getSections = () => [
   {
-    label: "Members",
-    href: "/superuser/members",
-    children: [
-      { label: "Manage Members", href: "/superuser/members" },
+    section: null,
+    items: [
+      { label: "Dashboard", href: "/superuser/dashboard", icon: LayoutDashboard },
+      { label: "Support Desk", href: "/superuser/support", icon: LifeBuoy, count: true },
+      { label: "Members", href: "/superuser/members", icon: Users },
     ],
   },
   {
-    label: "Audit Logs",
-    href: "/superuser/logs",
-    children: [
-      { label: "System Logs", href: "/superuser/logs" },
+    section: "System",
+    items: [
+      { label: "SACCO Settings", href: "/superuser/settings", icon: SlidersHorizontal },
+      { label: "Audit Logs", href: "/superuser/logs", icon: History },
+      { label: "Reference Integrity", href: "/superuser/reference-integrity", icon: ShieldCheck },
     ],
   },
   {
-    label: "Tools",
-    href: "/superuser/reference-integrity",
-    children: [
-      { label: "Reference Integrity", href: "/superuser/reference-integrity" },
-    ],
+    section: "Help",
+    items: [{ label: "Help & Guide", href: "/superuser/guide", icon: BookOpen }],
   },
-  { label: "SACCO Settings", href: "/superuser/settings" },
-  { label: "Help & Guide", href: "/superuser/guide" },
 ];
 
-const NavItem = ({ link, setIsMenuOpen }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const FOLDED_KEY = "sacco-superuser-folded-sections";
 
-  if (link.children) {
-    return (
-      <div className="flex flex-col">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center justify-between w-full px-4 py-3 text-[14px] font-medium hover:bg-slate-50 rounded-lg transition-colors text-left group"
-        >
-          <span className="group-hover:text-[var(--accent)]">{link.label}</span>
-          {isOpen ? (
-            <ChevronDown className="w-4 h-4 text-slate-400" />
-          ) : (
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          )}
-        </button>
+function Nav({ onNavigate }) {
+  const pathname = usePathname() || "";
+  const [folded, setFolded] = useState(() => {
+    try { return typeof window !== "undefined" ? JSON.parse(localStorage.getItem(FOLDED_KEY) || "[]") : []; } catch { return []; }
+  });
+  const fold = (name) =>
+    setFolded((prev) => {
+      const next = prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name];
+      try { localStorage.setItem(FOLDED_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  const sections = getSections();
+  const all = sections.flatMap((s) => s.items);
+  // The longest matching address wins, so "Loans" isn't lit up on "Loan Products".
+  const active = all
+    .filter((i) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(i.href + "/")))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
-        {isOpen && (
-          <div className="ml-6 mt-1 mb-3 flex flex-col border-l border-slate-100 pl-4 space-y-1">
-            {link.children.map((child) => (
-              <Link
-                key={child.href}
-                href={child.href}
-                className="px-4 py-2 text-[13px] text-slate-600 hover:text-[var(--accent)] hover:bg-slate-50 rounded transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {child.label}
+  return (
+    <nav className="space-y-3 p-3">
+      {sections.map(({ section, items }) => {
+        const isFolded = section && folded.includes(section) && !items.some((i) => i.href === active);
+        return (
+          <div key={section || "main"} className="space-y-0.5">
+            {section && (
+              <button type="button" onClick={() => fold(section)}
+                className="flex w-full items-center justify-between rounded py-0.5 pl-3 pr-1 text-xs font-medium uppercase tracking-wide text-stone-400 hover:text-stone-600">
+                {section}
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isFolded ? "-rotate-90" : ""}`} />
+              </button>
+            )}
+            {!isFolded && items.map(({ label, href, icon: Icon, count }) => (
+              <Link key={href} href={href} onClick={onNavigate}
+                className={`flex items-center gap-2.5 rounded-md py-2 pl-3 pr-2 text-sm ${
+                  href === active
+                    ? "bg-[color-mix(in_srgb,var(--primary)_10%,white)] font-medium text-[color-mix(in_srgb,var(--primary)_85%,black)]"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                }`}>
+                <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                {count && <SupportCount />}
               </Link>
             ))}
           </div>
-        )}
-      </div>
-    );
-  }
+        );
+      })}
+    </nav>
+  );
+}
 
+function UserMenu() {
+  const { data } = useSession();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", outside); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const user = data?.user || {};
+  const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || user.member_no || "";
+  const initials = name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <Link
-      href={link.href}
-      className="flex items-center px-4 py-3 text-[14px] font-medium hover:bg-slate-50 hover:text-[var(--accent)] rounded-lg transition-colors"
-      onClick={() => setIsMenuOpen(false)}
-    >
-      {link.label}
-      {link.count && <SupportCount />}
+    <div className="relative" ref={box}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+        className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-stone-700 hover:bg-stone-100">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,white)] text-xs font-semibold text-[color-mix(in_srgb,var(--primary)_85%,black)]">
+          {initials || <UserRound className="h-4 w-4" />}
+        </span>
+        <span className="max-w-40 truncate max-sm:hidden">{name}</span>
+        <ChevronDown className="h-3.5 w-3.5 text-stone-400 max-sm:hidden" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 z-40 mt-1 w-56 rounded-md border border-stone-200 bg-white p-1 shadow-lg">
+          <div className="border-b border-stone-100 px-3 py-2">
+            <p className="truncate text-sm font-medium text-stone-900">{name}</p>
+            <p className="truncate text-xs text-stone-500">{user.member_no}{user.email ? ` · ${user.email}` : ""}</p>
+          </div>
+                    <button type="button" onClick={() => signOut({ callbackUrl: "/login" })} className="flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Brand() {
+  const logo = SACCO_CONFIG.logoSmallUrl || SACCO_CONFIG.logoUrl;
+  return (
+    <Link href="/superuser/dashboard" className="flex min-w-0 items-center gap-2">
+      {logo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logo} alt="" className="h-7 w-7 shrink-0 rounded object-contain" />
+      )}
+      <span className="truncate text-[15px] font-semibold text-stone-900">{SACCO_CONFIG.shortName || SACCO_CONFIG.name}</span>
+      <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600 max-sm:hidden">Superuser</span>
     </Link>
   );
-};
+}
 
-export default function SuperuserNavbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+// ─── The shell: a white top bar, and the menu down the left ───────────────────
+export default function SuperuserNavbar({ children }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { isCollapsed, toggle } = useSidebar();
 
   return (
     <>
-      {/* Top Navbar */}
-      <header className="bg-slate-900 text-white z-50 shadow">
-        <div className="mx-auto px-6 py-4 flex justify-between items-center">
-          <Link href="/superuser/dashboard" className="flex items-center gap-2">
-            <span className="text-xl md:text-2xl font-bold tracking-tight">
-              {SACCO_CONFIG.name}
-              <span className="text-[10px] font-normal uppercase tracking-[2px] opacity-75 ml-1.5 text-red-400">SUPERUSER</span>
-            </span>
-          </Link>
-
-          <Button
-            variant="ghost"
-            className="text-white hover:bg-white/10"
-            onClick={() => setIsMenuOpen(true)}
-          >
-            <MenuIcon className="h-6 w-6" />
-          </Button>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-stone-200 bg-white px-3 sm:px-4 print:hidden">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <button className="rounded p-1.5 text-stone-600 hover:bg-stone-100 md:hidden" onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Menu"} aria-expanded={menuOpen}>
+            {menuOpen ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+          </button>
+          <button className="hidden rounded p-1.5 text-stone-600 hover:bg-stone-100 md:inline-flex" onClick={toggle}
+            aria-label={isCollapsed ? "Show the menu" : "Hide the menu"} title={isCollapsed ? "Show the menu" : "Hide the menu"}>
+            {isCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+          </button>
+          <Brand />
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Link href="/superuser/guide" className="rounded-md px-2.5 py-1.5 text-sm text-stone-600 hover:bg-stone-100 max-md:hidden">Guide</Link>
+          <UserMenu />
         </div>
       </header>
 
-      {/* Sidebar */}
-      <div
-        className={`fixed inset-y-0 right-0 z-50 w-80 bg-white border-l shadow-2xl flex flex-col transition-transform duration-300 ${isMenuOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-      >
-        <div className="p-6 border-b flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[var(--accent)]">Superuser Menu</h2>
-          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(false)}>
-            <XIcon className="h-5 w-5" />
-          </Button>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-          {MENU_LINKS.map((link) => (
-            <NavItem key={link.href} link={link} setIsMenuOpen={setIsMenuOpen} />
-          ))}
-        </nav>
-
-        <div className="p-4 border-t">
-          <Button
-            variant="outline"
-            className="w-full border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-            onClick={() => {
-              setIsMenuOpen(false);
-              signOut({ callbackUrl: "/login" });
-            }}
-          >
-            Logout
-          </Button>
-        </div>
+      <div className="flex">
+        {!isCollapsed && (
+          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto border-r border-stone-200 bg-white md:block print:hidden">
+            <Nav />
+          </aside>
+        )}
+        {menuOpen && (
+          <div className="fixed inset-0 top-14 z-40 md:hidden">
+            <button type="button" aria-label="Close menu" className="absolute inset-0 bg-stone-900/30" onClick={() => setMenuOpen(false)} />
+            <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-stone-200 bg-white shadow-xl">
+              <Nav onNavigate={() => setMenuOpen(false)} />
+            </aside>
+          </div>
+        )}
+        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 print:p-0">{children}</main>
       </div>
-
-      {/* Overlay */}
-      {isMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-40"
-          onClick={() => setIsMenuOpen(false)}
-        />
-      )}
     </>
   );
 }
