@@ -6,9 +6,11 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import React, { useState } from "react";
 import { SACCO_CONFIG } from "@/lib/sacco-config";
+import SupportCount from "@/components/support/SupportCount";
 
 const MENU_LINKS = [
   { label: "Dashboard", href: "/superuser/dashboard" },
+  { label: "Support Desk", href: "/superuser/support", count: true },
   {
     label: "Members",
     href: "/superuser/members",
@@ -73,10 +75,11 @@ const NavItem = ({ link, setIsMenuOpen }) => {
   return (
     <Link
       href={link.href}
-      className="block px-4 py-3 text-[14px] font-medium hover:bg-slate-50 hover:text-[var(--accent)] rounded-lg transition-colors"
+      className="flex items-center px-4 py-3 text-[14px] font-medium hover:bg-slate-50 hover:text-[var(--accent)] rounded-lg transition-colors"
       onClick={() => setIsMenuOpen(false)}
     >
       {link.label}
+      {link.count && <SupportCount />}
     </Link>
   );
 };
