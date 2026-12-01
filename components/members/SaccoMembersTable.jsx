@@ -69,12 +69,12 @@ function SaccoMembersTable({ members }) {
           <div className="flex-1">
             <Label
               htmlFor="search"
-              className="text-base text-black font-medium sr-only"
+              className="font-medium sr-only"
             >
               Search Members
             </Label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-stone-500" />
               <Input
                 id="search"
                 placeholder="Search by name..."
@@ -83,14 +83,14 @@ function SaccoMembersTable({ members }) {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1); // Reset to first page on search
                 }}
-                className="pl-10 border-black   rounded text-base"
+                className="pl-10"
               />
             </div>
           </div>
           <div className="w-full sm:w-48">
             <Label
               htmlFor="status-filter"
-              className="text-base text-black font-medium sr-only"
+              className="font-medium sr-only"
             >
               Filter by Status
             </Label>
@@ -101,7 +101,7 @@ function SaccoMembersTable({ members }) {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1); // Reset to first page on filter change
               }}
-              className="w-full border border-black rounded px-3 py-2 text-base focus:ring-2   transition-colors"
+              className="w-full px-3 py-2 rounded-md border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--primary)_18%,transparent)] disabled:bg-stone-50 disabled:opacity-60"
             >
               <option value="all">All Statuses</option>
               <option value="approved">Approved</option>
@@ -117,10 +117,10 @@ function SaccoMembersTable({ members }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-black">Member No</TableHead>
-                    <TableHead className="text-black">Name</TableHead>
-                    <TableHead className="text-black">Status</TableHead>
-                    <TableHead className="text-black">Actions</TableHead>
+                    <TableHead>Member No</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -148,8 +148,8 @@ function SaccoMembersTable({ members }) {
                           }
                           className={
                             member?.is_approved
-                              ? "bg-primary text-white"
-                              : "bg-gray-200 text-gray-800"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-stone-200 text-stone-800"
                           }
                         >
                           {member?.is_approved ? (
@@ -161,14 +161,13 @@ function SaccoMembersTable({ members }) {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Button
+                        <Button variant="outline"
                           size="sm"
                           onClick={() => {
                             router.push(
                               `${baseRoute}/${member?.member_no}`
                             );
                           }}
-                          className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
                         >
                           Manage
                         </Button>
@@ -181,7 +180,7 @@ function SaccoMembersTable({ members }) {
 
             {/* Pagination Controls */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
-              <div className="text-sm text-gray-500">
+              <div className="text-sm text-stone-500">
                 Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}
                 {Math.min(currentPage * itemsPerPage, filteredMembers.length)}{" "}
                 of {filteredMembers.length} members
@@ -192,11 +191,10 @@ function SaccoMembersTable({ members }) {
                   size="sm"
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="border-black text-black hover:bg-gray-100"
                 >
                   Previous
                 </Button>
-                {getPageNumbers(currentPage, totalPages).map((page, index) => page === "..." ? <span key={`ellipsis-${index}`} className="px-2 py-1 text-slate-400 text-sm select-none">...</span> : (((page) => (
+                {getPageNumbers(currentPage, totalPages).map((page, index) => page === "..." ? <span key={`ellipsis-${index}`} className="px-2 py-1 text-stone-400 text-sm select-none">...</span> : (((page) => (
                     <Button
                       key={page}
                       variant={currentPage === page ? "default" : "outline"}
@@ -205,7 +203,7 @@ function SaccoMembersTable({ members }) {
                       className={
                         currentPage === page
                           ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
-                          : "border-black text-black hover:bg-gray-100"
+                          : "border-stone-300 text-stone-900 hover:bg-stone-100"
                       }
                     >
                       {page}
@@ -216,7 +214,6 @@ function SaccoMembersTable({ members }) {
                   size="sm"
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="border-black text-black hover:bg-gray-100"
                 >
                   Next
                 </Button>
@@ -224,7 +221,7 @@ function SaccoMembersTable({ members }) {
             </div>
           </>
         ) : (
-          <p className="text-center text-gray-500">No members found.</p>
+          <p className="text-center text-stone-500">No members found.</p>
         )}
       </CardContent>
     </Card>

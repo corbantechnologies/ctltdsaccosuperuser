@@ -66,19 +66,19 @@ export default function SaccoAdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/50 p-4 md:p-8 space-y-8">
+    <div className="w-full space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-semibold tracking-tight text-stone-900">
             Admin Dashboard
           </h1>
-          <p className="text-slate-500 mt-1 text-lg">
+          <p className="text-stone-500 mt-1 text-lg">
             Manage members, products, and configurations.
           </p>
         </div>
         <div className="bg-white px-4 py-2 rounded border shadow-sm">
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-sm font-medium text-stone-900">
             {myself?.salutation} {myself?.last_name} (Admin)
           </p>
         </div>
@@ -88,13 +88,13 @@ export default function SaccoAdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="border-l-4 border-l-[var(--accent)]">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-stone-500">
               Total Members
             </CardTitle>
             <Users className="h-4 w-4 text-[var(--accent)]" />
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold text-slate-900">
+            <div className="text-xl font-semibold text-stone-900">
               {members?.length || 0}
             </div>
           </CardContent>
@@ -140,7 +140,7 @@ export default function SaccoAdminDashboard() {
 
       {/* Tabs Content */}
       <Tabs defaultValue="members" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:w-[600px] h-auto bg-white border">
+        <TabsList>
           <TabsTrigger value="members">Members</TabsTrigger>
           <TabsTrigger value="savings">Saving Types</TabsTrigger>
           <TabsTrigger value="loans">Loan Products</TabsTrigger>
@@ -151,7 +151,6 @@ export default function SaccoAdminDashboard() {
         <TabsContent value="members" className="pt-6">
           <div className="flex justify-end mb-4">
             <Button
-              className="bg-primary hover:bg-primary/90"
               onClick={() => setCreateMemberOpen(true)}
             >
               <Plus className="mr-2 h-4 w-4" /> Add Member

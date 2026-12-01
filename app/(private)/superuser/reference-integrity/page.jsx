@@ -94,7 +94,7 @@ export default function ReferenceIntegrityPage() {
       case "MEDIUM":
         return <Badge className="bg-amber-100 text-amber-800 border-amber-200">Collision Hazard</Badge>;
       default:
-        return <Badge className="bg-slate-100 text-slate-700 border-slate-200">Notice</Badge>;
+        return <Badge className="bg-stone-100 text-stone-700 border-stone-200">Notice</Badge>;
     }
   };
 
@@ -106,10 +106,10 @@ export default function ReferenceIntegrityPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-lg border border-stone-200 shadow-sm">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-xl font-semibold tracking-tight text-stone-900">
               Reference Integrity & System Health
             </h1>
             <Badge
@@ -123,7 +123,7 @@ export default function ReferenceIntegrityPage() {
               {isHealthy ? "System Healthy" : "Action Needed"}
             </Badge>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-stone-500 mt-1">
             Superuser audit tool: scans all transactions, identifies collision hazards, and guarantees unique accounting references.
           </p>
           <p className="mt-2 flex items-start gap-1.5 rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
@@ -139,7 +139,7 @@ export default function ReferenceIntegrityPage() {
             size="sm"
             onClick={fetchReport}
             disabled={loading}
-            className="flex-1 sm:flex-initial h-9 text-xs border-slate-200 text-slate-700 hover:bg-slate-50"
+            className="flex-1 sm:flex-initial h-9 text-xs"
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Scan System
@@ -149,7 +149,7 @@ export default function ReferenceIntegrityPage() {
             size="sm"
             onClick={() => setFixModalOpen(true)}
             disabled={loading || fixing || isHealthy}
-            className="flex-1 sm:flex-initial h-9 text-xs bg-primary hover:bg-[var(--primary-hover)] text-white shadow-sm font-medium"
+            className="flex-1 sm:flex-initial h-9 text-xs"
           >
             <Wrench className="mr-1.5 h-3.5 w-3.5" />
             Resolve Collisions
@@ -160,10 +160,10 @@ export default function ReferenceIntegrityPage() {
       {/* 4-Card Overview Metric Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Metric 1: System Status */}
-        <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
+        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
           <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Status</span>
               {isHealthy ? (
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
               ) : (
@@ -172,7 +172,7 @@ export default function ReferenceIntegrityPage() {
             </div>
           </CardHeader>
           <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
               {isHealthy ? "Collision-Free" : `${issuesCount} Hazard(s)`}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -182,15 +182,15 @@ export default function ReferenceIntegrityPage() {
         </Card>
 
         {/* Metric 2: Total Records Checked */}
-        <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
+        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
           <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Records Scanned</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Records Scanned</span>
               <Database className="h-4 w-4 text-blue-600" />
             </div>
           </CardHeader>
           <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
               {totalChecked.toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -200,15 +200,15 @@ export default function ReferenceIntegrityPage() {
         </Card>
 
         {/* Metric 3: Journal Batches */}
-        <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
+        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
           <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Journal Batches</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Journal Batches</span>
               <FileCheck2 className="h-4 w-4 text-indigo-600" />
             </div>
           </CardHeader>
           <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
               {(stats.JournalBatch || 0).toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -218,15 +218,15 @@ export default function ReferenceIntegrityPage() {
         </Card>
 
         {/* Metric 4: Reversals Logged */}
-        <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
+        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
           <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Reversal Records</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Reversal Records</span>
               <History className="h-4 w-4 text-purple-600" />
             </div>
           </CardHeader>
           <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
               {(stats.Reversal || 0).toLocaleString()}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -237,15 +237,15 @@ export default function ReferenceIntegrityPage() {
       </div>
 
       {/* Main Audit Diagnostic Card */}
-      <Card className="border border-slate-200 shadow-sm bg-white">
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card className="border border-stone-200 shadow-sm bg-white">
+        <CardHeader className="border-b border-stone-100 pb-4">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-base font-bold text-slate-800 flex items-center gap-2">
+              <CardTitle className="text-base font-semibold text-stone-800 flex items-center gap-2">
                 <Database className="h-4 w-4 text-primary" />
                 Reference Audit Diagnostics
               </CardTitle>
-              <CardDescription className="text-xs text-slate-500 mt-0.5">
+              <CardDescription className="text-xs text-stone-500 mt-0.5">
                 Real-time inspection of database references against unique constraints
               </CardDescription>
             </div>
@@ -259,7 +259,7 @@ export default function ReferenceIntegrityPage() {
 
         <CardContent className="p-0">
           {loading ? (
-            <div className="py-16 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2">
+            <div className="py-16 text-center text-xs text-stone-500 flex flex-col items-center justify-center gap-2">
               <RefreshCw className="h-6 w-6 animate-spin text-primary" />
               <span>Scanning database tables for reference integrity...</span>
             </div>
@@ -268,7 +268,7 @@ export default function ReferenceIntegrityPage() {
               <div className="h-12 w-12 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h3 className="text-base font-semibold text-slate-800">
+              <h3 className="text-base font-semibold text-stone-800">
                 Zero Reference Collisions Detected
               </h3>
               <p className="text-xs text-muted-foreground max-w-md">
@@ -278,7 +278,7 @@ export default function ReferenceIntegrityPage() {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50">
+                <TableHeader className="bg-stone-50">
                   <TableRow>
                     <TableHead className="text-xs">Severity</TableHead>
                     <TableHead className="text-xs">Table</TableHead>
@@ -290,14 +290,14 @@ export default function ReferenceIntegrityPage() {
                 </TableHeader>
                 <TableBody>
                   {report?.issues?.map((issue, idx) => (
-                    <TableRow key={idx} className="hover:bg-slate-50/50">
+                    <TableRow key={idx} className="hover:bg-stone-50/50">
                       <TableCell className="text-xs py-3">
                         {getSeverityBadge(issue.severity)}
                       </TableCell>
-                      <TableCell className="text-xs font-semibold text-slate-700">
+                      <TableCell className="text-xs font-semibold text-stone-700">
                         {issue.table}
                       </TableCell>
-                      <TableCell className="text-xs font-mono font-medium text-slate-900">
+                      <TableCell className="text-xs font-mono font-medium text-stone-900">
                         {issue.reference || "N/A"}
                       </TableCell>
                       <TableCell className="text-xs">
@@ -305,7 +305,7 @@ export default function ReferenceIntegrityPage() {
                           {issue.issue_type}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-xs text-slate-600 max-w-md">
+                      <TableCell className="text-xs text-stone-600 max-w-md">
                         {issue.description}
                       </TableCell>
                       <TableCell className="text-xs text-right text-muted-foreground whitespace-nowrap">
@@ -323,49 +323,49 @@ export default function ReferenceIntegrityPage() {
       {/* Model Breakdown & Recent Fixes Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Table Records Breakdown */}
-        <Card className="border border-slate-200 shadow-sm bg-white">
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-800">
-              <Database className="h-4 w-4 text-slate-500" /> Monitored Database Models
+        <Card className="border border-stone-200 shadow-sm bg-white">
+          <CardHeader className="pb-3 border-b border-stone-100">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-stone-800">
+              <Database className="h-4 w-4 text-stone-500" /> Monitored Database Models
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-3 divide-y divide-slate-100">
+          <CardContent className="pt-3 divide-y divide-stone-100">
             {Object.entries(stats).map(([model, count]) => (
               <div key={model} className="flex justify-between items-center py-2 text-xs">
-                <span className="text-slate-600 font-medium">{model}</span>
-                <span className="font-mono text-slate-900 font-semibold">{count.toLocaleString()} rows</span>
+                <span className="text-stone-600 font-medium">{model}</span>
+                <span className="font-mono text-stone-900 font-semibold">{count.toLocaleString()} rows</span>
               </div>
             ))}
           </CardContent>
         </Card>
 
         {/* Resolution History / Actions Card */}
-        <Card className="border border-slate-200 shadow-sm bg-white">
-          <CardHeader className="pb-3 border-b border-slate-100">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-800">
+        <Card className="border border-stone-200 shadow-sm bg-white">
+          <CardHeader className="pb-3 border-b border-stone-100">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-stone-800">
               <Sparkles className="h-4 w-4 text-emerald-600" /> Automated Repair Engine
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-3 space-y-3">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-stone-600">
               The automated resolution engine enforces the following invariants:
             </p>
-            <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
-              <li>Appends cryptographically random tokens to legacy deterministic <span className="font-mono text-slate-800">REV-</span> references.</li>
-              <li>Atomically updates <span className="font-mono text-slate-800">PostingLog.reference</span> and <span className="font-mono text-slate-800">record.batch</span> keys.</li>
+            <ul className="text-xs text-stone-600 space-y-1.5 list-disc list-inside">
+              <li>Appends cryptographically random tokens to legacy deterministic <span className="font-mono text-stone-800">REV-</span> references.</li>
+              <li>Atomically updates <span className="font-mono text-stone-800">PostingLog.reference</span> and <span className="font-mono text-stone-800">record.batch</span> keys.</li>
               <li>Eliminates duplicate references while preserving foreign-key relations and audit trails.</li>
             </ul>
 
             {recentFixes.length > 0 && (
-              <div className="mt-4 pt-3 border-t border-slate-100">
+              <div className="mt-4 pt-3 border-t border-stone-100">
                 <p className="text-xs font-semibold text-emerald-700 mb-2">
                   Recent Fixes Applied ({recentFixes.length}):
                 </p>
                 <div className="max-h-40 overflow-y-auto space-y-1">
                   {recentFixes.map((f, i) => (
-                    <div key={i} className="text-[11px] font-mono text-slate-600 flex justify-between bg-slate-50 p-1.5 rounded">
+                    <div key={i} className="text-[11px] font-mono text-stone-600 flex justify-between bg-stone-50 p-1.5 rounded">
                       <span className="truncate">{f.old_reference}</span>
-                      <span className="text-emerald-700 font-bold ml-2">→ {f.new_reference}</span>
+                      <span className="text-emerald-700 font-semibold ml-2">→ {f.new_reference}</span>
                     </div>
                   ))}
                 </div>
@@ -379,11 +379,11 @@ export default function ReferenceIntegrityPage() {
       <Dialog open={fixModalOpen} onOpenChange={setFixModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-slate-900">
+            <DialogTitle className="flex items-center gap-2 text-stone-900">
               <Wrench className="h-5 w-5 text-primary" />
               Auto-Resolve Reference Collisions
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500 pt-2">
+            <DialogDescription className="text-xs text-stone-500 pt-2">
               This will atomically re-key all legacy deterministic reversal references with unique random tokens and update associated posting logs. No financial balances or accounting entries will be altered.
             </DialogDescription>
           </DialogHeader>
@@ -409,7 +409,7 @@ export default function ReferenceIntegrityPage() {
               size="sm"
               onClick={handleFix}
               disabled={fixing}
-              className="bg-primary hover:bg-[var(--primary-hover)] text-white text-xs h-9 shadow-sm"
+              className="text-xs h-9"
             >
               {fixing ? (
                 <>
