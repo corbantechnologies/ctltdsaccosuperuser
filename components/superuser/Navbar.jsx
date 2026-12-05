@@ -22,6 +22,7 @@ import {
   Landmark,
   LayoutDashboard,
   LifeBuoy,
+  UserCog,
   ListTree,
   LogOut,
   Menu as MenuIcon,
@@ -77,6 +78,7 @@ const getSections = () => [
     section: "System",
     items: [
       { label: "SACCO Settings", href: "/superuser/settings", icon: SlidersHorizontal },
+      { label: "Staff & Roles", href: "/superuser/staff", icon: UserCog },
       { label: "Audit Logs", href: "/superuser/logs", icon: History },
       { label: "Reference Integrity", href: "/superuser/reference-integrity", icon: ShieldCheck },
     ],
