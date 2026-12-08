@@ -45,6 +45,7 @@ import {
   X as XIcon,
 } from "lucide-react";
 import SupportCount from "@/components/support/SupportCount";
+import SetupModeBanner from "@/components/setupmode/SetupModeBanner";
 
 // ─── Sidebar state (hidden on wide screens, remembered in this browser) ───────
 export const SidebarContext = createContext({ isCollapsed: false, toggle: () => {} });
@@ -79,6 +80,7 @@ const getSections = () => [
     items: [
       { label: "SACCO Settings", href: "/superuser/settings", icon: SlidersHorizontal },
       { label: "Staff & Roles", href: "/superuser/staff", icon: UserCog },
+      { label: "Setup Mode", href: "/superuser/setup-mode", icon: Wrench },
       { label: "Audit Logs", href: "/superuser/logs", icon: History },
       { label: "Reference Integrity", href: "/superuser/reference-integrity", icon: ShieldCheck },
     ],
@@ -234,7 +236,10 @@ export default function SuperuserNavbar({ children }) {
             </aside>
           </div>
         )}
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 print:p-0">{children}</main>
+        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-6 lg:px-8 print:p-0">
+          <SetupModeBanner href="/superuser/setup-mode" />
+          {children}
+        </main>
       </div>
     </>
   );
