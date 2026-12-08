@@ -3,5 +3,5 @@
 import SetupModePage from "@/components/setupmode/SetupModePage";
 
 export default function Page() {
-  return <SetupModePage />;
+  return <SetupModePage adminBase="/superuser" />;
 }
