@@ -11,7 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
-import { getSession, signIn } from "next-auth/react";
+import { getSession, signIn, signOut } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { SACCO_CONFIG } from "@/lib/sacco-config";
@@ -25,11 +25,20 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
-  const redirectExternal = (baseUrl, defaultPath = "/login") => {
+  // Portal addresses come from SACCO Settings (the env var is only a
+  // fallback). If none is set, sign out here and say so instead of leaving
+  // the button on "Logging in..." forever.
+  const redirectExternal = async (baseUrl, defaultPath = "/login", portalName = "another portal") => {
     if (baseUrl && baseUrl !== "undefined") {
-      const cleanUrl = baseUrl.replace(/\/+$/, "");
-      window.location.href = `${cleanUrl}${defaultPath}`;
+      window.location.href = `${baseUrl.replace(/\/+$/, "")}${defaultPath}`;
+      return;
     }
+    await signOut({ redirect: false });
+    setLoading(false);
+    toast?.error(
+      `This account signs in on ${portalName}, but its address isn't set yet. Ask your system administrator to add it in SACCO Settings.`,
+      { duration: 8000 }
+    );
   };
 
   const handleSubmit = async (e) => {
@@ -52,10 +61,10 @@ function LoginForm() {
           router.push("/superuser/dashboard");
         } else if (session?.user?.is_sacco_admin === true) {
           toast?.error("Admin account. Redirecting to Admin Portal...");
-          redirectExternal(process.env.NEXT_PUBLIC_ADMIN_URL, "/login");
+          redirectExternal(SACCO_CONFIG.adminUrl, "/login", "the admin portal");
         } else {
           toast?.error("Member account. Redirecting to Member Portal...");
-          redirectExternal(process.env.NEXT_PUBLIC_MEMBER_URL, "/login");
+          redirectExternal(SACCO_CONFIG.memberUrl, "/login", "the member portal");
         }
       }
     } catch (error) {
