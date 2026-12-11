@@ -5,7 +5,6 @@ import NextAuthProvider from "@/providers/NextAuthProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Toaster } from "react-hot-toast";
 import { Theme } from "@radix-ui/themes";
-import { Analytics } from "@vercel/analytics/next";
 import { loadSaccoSettings, getSaccoConfig } from "@/lib/sacco-settings-server";
 import { PORTAL_LABEL, displayShortName, describe } from "@/lib/sacco-config";
 import SaccoSettingsProvider from "@/providers/SaccoSettingsProvider";
@@ -55,7 +54,6 @@ export default async function RootLayout({ children }) {
         <SaccoSettingsProvider settings={settings}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <Toaster position="top-center" />
-          <Analytics />
           <NextAuthProvider>
             <TanstackQueryProvider>
               <Theme>{children}</Theme>
