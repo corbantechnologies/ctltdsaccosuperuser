@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
+import StatTiles from "@/components/general/StatTiles";
 export default function ReferenceIntegrityPage() {
   const token = useAxiosAuth();
   const [loading, setLoading] = useState(true);
@@ -158,83 +159,14 @@ export default function ReferenceIntegrityPage() {
       </div>
 
       {/* 4-Card Overview Metric Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: System Status */}
-        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Status</span>
-              {isHealthy ? (
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
-              )}
-            </div>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
-              {isHealthy ? "Collision-Free" : `${issuesCount} Hazard(s)`}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isHealthy ? "All database references are globally unique" : "Legacy or conflicting references detected"}
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Metric 2: Total Records Checked */}
-        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Records Scanned</span>
-              <Database className="h-4 w-4 text-blue-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
-              {totalChecked.toLocaleString()}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Across 8 financial & operational tables
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Metric 3: Journal Batches */}
-        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Journal Batches</span>
-              <FileCheck2 className="h-4 w-4 text-indigo-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
-              {(stats.JournalBatch || 0).toLocaleString()}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {(stats.PostingLog || 0).toLocaleString()} associated posting logs
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Metric 4: Reversals Logged */}
-        <Card className="border border-stone-200 shadow-sm bg-white overflow-hidden">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">Reversal Records</span>
-              <History className="h-4 w-4 text-purple-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-xl sm:text-2xl font-semibold tracking-tight text-stone-900">
-              {(stats.Reversal || 0).toLocaleString()}
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Contra-postings with verified unique tokens
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <StatTiles
+        tiles={[
+          { label: "Status", value: isHealthy ? "Collision-Free" : `${issuesCount} Hazard(s)` },
+          { label: "Records Scanned", value: totalChecked.toLocaleString() },
+          { label: "Journal Batches", value: (stats.JournalBatch || 0).toLocaleString() },
+          { label: "Reversal Records", value: (stats.Reversal || 0).toLocaleString() },
+        ]}
+      />
 
       {/* Main Audit Diagnostic Card */}
       <Card className="border border-stone-200 shadow-sm bg-white">

@@ -29,6 +29,7 @@ import LoadingSpinner from "@/components/general/LoadingSpinner";
 import useAxiosAuth from "@/hooks/authentication/useAxiosAuth";
 import { useFetchFeeTypes } from "@/hooks/feetypes/actions";
 
+import StatTiles from "@/components/general/StatTiles";
 export default function SaccoAdminDashboard() {
   const token = useAxiosAuth()
   const { data: myself, isLoading: isLoadingMyself } = useFetchMember();
@@ -85,58 +86,14 @@ export default function SaccoAdminDashboard() {
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="border-l-4 border-l-[var(--accent)]">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-              Total Members
-            </CardTitle>
-            <Users className="h-4 w-4 text-[var(--accent)]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl font-semibold text-stone-900">
-              {members?.length || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Saving Types
-            </CardTitle>
-            <Wallet className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl font-semibold">{savingTypes?.length || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Loan Products
-            </CardTitle>
-            <CreditCard className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl font-semibold">
-              {loanProducts?.length || 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Fee Types
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-purple-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl font-semibold">
-              {feeTypes?.length || 0}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <StatTiles
+        tiles={[
+          { label: "Total Members", value: members?.length || 0 },
+          { label: "Saving Types", value: savingTypes?.length || 0 },
+          { label: "Loan Products", value: loanProducts?.length || 0 },
+          { label: "Fee Types", value: feeTypes?.length || 0 },
+        ]}
+      />
 
       {/* Tabs Content */}
       <Tabs defaultValue="members" className="w-full">
