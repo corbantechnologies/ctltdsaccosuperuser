@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import OpenAdminPanel from "@/components/auditlogs/OpenAdminPanel";
 
 export default function AuditLogsPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -71,7 +72,10 @@ export default function AuditLogsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold text-stone-900">System Audit Logs</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold text-stone-900">System Audit Logs</h1>
+        <OpenAdminPanel />
+      </div>
       
       {/* Filters */}
       <div className="bg-white p-4 rounded shadow-sm border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
