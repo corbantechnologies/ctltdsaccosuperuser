@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import ReversalResult from "@/components/reversals/ReversalResult";
+import { confirmToast } from "@/lib/confirm-toast";
 
 const API = () => `${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/reversals/reset/`;
 
@@ -34,7 +35,6 @@ export default function SelectiveResetPage() {
   const [narrow, setNarrow] = useState({});
   const [dates, setDates] = useState({ date_from: "", date_to: "" });
   const [reason, setReason] = useState("");
-  const [confirmName, setConfirmName] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -54,12 +54,19 @@ export default function SelectiveResetPage() {
   const run = async (dryRun) => {
     if (!Object.keys(scopes()).length) return toast.error("Choose what to reset.");
     if (!reason.trim()) return toast.error("Give a reason.");
+    if (!dryRun) {
+      const ok = await confirmToast(
+        `${result.count} item(s) will be reversed or removed. This is recorded in the audit log and can't be undone in one step.`,
+        { title: "Reset now?", confirmLabel: "Yes, reset", danger: true }
+      );
+      if (!ok) return;
+    }
     setBusy(true);
     try {
       const res = await fetch(API(), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Token ${token}` },
-        body: JSON.stringify({ scopes: scopes(), ...dates, reason, dry_run: dryRun, confirm_name: confirmName }),
+        body: JSON.stringify({ scopes: scopes(), ...dates, reason, dry_run: dryRun }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Reset failed.");
@@ -74,7 +81,6 @@ export default function SelectiveResetPage() {
 
   if (!info) return <p className="text-sm text-stone-500">Loading...</p>;
   const checked = result && !result.applied && !result.problems?.length && result.count > 0;
-  const nameOk = confirmName.trim().toLowerCase() === (info.sacco_name || "").trim().toLowerCase();
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -158,10 +164,8 @@ export default function SelectiveResetPage() {
         </div>
 
         {checked && (
-          <div className="space-y-2 border-t border-stone-200 pt-3">
-            <Label htmlFor="confirm">Type the SACCO&apos;s name to confirm: <span className="font-semibold">{info.sacco_name}</span></Label>
-            <Input id="confirm" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} autoComplete="off" />
-            <Button size="sm" variant="destructive" onClick={() => run(false)} disabled={busy || !nameOk}>
+          <div className="border-t border-stone-200 pt-3">
+            <Button size="sm" variant="destructive" onClick={() => run(false)} disabled={busy}>
               <RotateCcw className="h-4 w-4 mr-2" /> Reset {result.count} item(s)
             </Button>
           </div>
