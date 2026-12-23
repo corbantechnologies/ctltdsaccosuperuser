@@ -106,7 +106,7 @@ function FileRows({ file }) {
           </label>
         )}
       </div>
-      <div className="max-h-96 overflow-auto rounded-md border border-stone-200 bg-white">
+      <div className="overflow-x-auto rounded-md border border-stone-200 bg-white">
         <table className={`${TABLE} text-xs`}>
           <thead className={`${THEAD} sticky top-0`}>
             <tr>
@@ -150,12 +150,13 @@ function Detail({ upload, onDone }) {
   const act = async (action) => {
     if (action === "undo" && note.trim().length < 5) return toast.error("Say why this upload is being undone.");
     if (action === "approve" && !(await confirmToast("Save this upload for real?", { confirmLabel: "Approve and save" }))) return;
+    if (action === "withdraw" && !(await confirmToast("Withdraw this upload? Nothing from it is saved. You can upload a corrected file afterwards.", { confirmLabel: "Withdraw upload", danger: true }))) return;
     if (action === "undo" && !(await confirmToast("Undo everything this upload saved? Payments are reversed and loans and members it added are removed.", { confirmLabel: "Undo upload", danger: true }))) return;
     setBusy(action);
     setMismatch(null);
     try {
       await decideStagedUpload(upload.id, action, note.trim(), token);
-      toast.success(action === "approve" ? "Approved and saved." : action === "reject" ? "Rejected. Nothing was saved." : "Upload undone.");
+      toast.success(action === "approve" ? "Approved and saved." : action === "reject" ? "Rejected. Nothing was saved." : action === "withdraw" ? "Withdrawn. Nothing was saved." : "Upload undone.");
       qc.invalidateQueries({ queryKey: ["setup-mode"] });
       onDone?.();
     } catch (err) {
@@ -198,7 +199,7 @@ function Detail({ upload, onDone }) {
         </div>
       )}
 
-      {(data.can_decide || data.can_undo) && (
+      {(data.can_decide || data.can_undo || data.can_withdraw) && (
         <div className="space-y-2 border-t border-stone-200 pt-3">
           <textarea
             rows={2}
@@ -218,6 +219,11 @@ function Detail({ upload, onDone }) {
                 </Button>
               </>
             )}
+            {data.can_withdraw && !data.can_decide && (
+              <Button size="sm" variant="outline" disabled={!!busy} onClick={() => act("withdraw")}>
+                {busy === "withdraw" ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />} Withdraw my upload
+              </Button>
+            )}
             {data.can_undo && (
               <Button size="sm" variant="outline" disabled={!!busy} onClick={() => act("undo")}>
                 {busy === "undo" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />} Undo this upload
@@ -233,8 +239,10 @@ function Detail({ upload, onDone }) {
   );
 }
 
-export default function StagedUploads({ sessionId }) {
-  const { data: uploads = [], isLoading } = useStagedUploads(sessionId);
+export default function StagedUploads({ sessionId, onlyWaiting = false }) {
+  const { data: all = [], isLoading } = useStagedUploads(sessionId);
+  // The Approvals page shows only what still waits.
+  const uploads = onlyWaiting ? all.filter((u) => u.status === "awaiting") : all;
   const [open, setOpen] = useState(null);
   const waiting = uploads.filter((u) => u.status === "awaiting").length;
 
@@ -255,62 +263,49 @@ export default function StagedUploads({ sessionId }) {
           <Loader2 className="h-4 w-4 animate-spin" /> Loading uploads…
         </div>
       ) : uploads.length === 0 ? (
-        <p className="px-4 py-4 text-sm text-stone-500">No uploads yet in this session.</p>
+        <p className="px-4 py-4 text-sm text-stone-500">{onlyWaiting ? "No uploads are waiting." : "No uploads yet in this session."}</p>
       ) : (
-        <div className="mt-3 overflow-x-auto border-t border-stone-200">
-          <table className={TABLE}>
-            <thead className={THEAD}>
-              <tr>
-                <th className={TH}></th>
-                <th className={TH}>Uploaded</th>
-                <th className={TH}>Type</th>
-                <th className={TH}>File</th>
-                <th className={TH}>By</th>
-                <th className={TH}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {uploads.map((u) => {
-                const s = STATUS[u.status] || { label: u.status_label, variant: "secondary" };
-                const isOpen = open === u.id;
-                return (
-                  <FragmentRow key={u.id}>
-                    <tr
-                      className="cursor-pointer border-b border-stone-100 hover:bg-stone-50"
-                      onClick={() => setOpen(isOpen ? null : u.id)}
-                    >
-                      <td className={`${TD} w-8 text-stone-400`}>
-                        {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                      </td>
-                      <td className={`${TD} whitespace-nowrap`}>{when(u.uploaded_at)}</td>
-                      <td className={TD}>{u.kind}</td>
-                      <td className={`${TD} max-w-[16rem] truncate`}>{u.file_name}</td>
-                      <td className={TD}>{u.uploaded_by?.name}</td>
-                      <td className={TD}>
-                        <Badge variant={s.variant}>{s.label}</Badge>
-                        {u.decided_by && u.status !== "awaiting" && (
-                          <span className="ml-2 text-xs text-stone-500">by {u.decided_by.name}</span>
-                        )}
-                      </td>
-                    </tr>
-                    {isOpen && (
-                      <tr className="border-b border-stone-200">
-                        <td colSpan={6} className="p-0">
-                          <Detail upload={u} onDone={() => setOpen(null)} />
-                        </td>
-                      </tr>
+        // A list, not a table: the opened upload's details get the full
+        // width on a phone instead of being squeezed into a table cell.
+        <div className="mt-3 border-t border-stone-200">
+          <div className="hidden grid-cols-[2rem_8rem_1fr_1fr_9rem_12rem] gap-3 bg-stone-50 px-2 py-2 text-[11px] font-medium uppercase tracking-wide text-stone-500 md:grid">
+            <span /><span>Uploaded</span><span>Type</span><span>File</span><span>By</span><span>Status</span>
+          </div>
+          {uploads.map((u) => {
+            const s = STATUS[u.status] || { label: u.status_label, variant: "secondary" };
+            const isOpen = open === u.id;
+            return (
+              <div key={u.id} className="border-t border-stone-100">
+                <button
+                  type="button"
+                  className="grid w-full grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1 px-2 py-2.5 text-left text-sm hover:bg-stone-50 md:grid-cols-[2rem_8rem_1fr_1fr_9rem_12rem] md:items-center md:gap-3"
+                  onClick={() => setOpen(isOpen ? null : u.id)}
+                  aria-expanded={isOpen}
+                >
+                  <span className="row-span-3 pt-0.5 text-stone-400 md:row-span-1 md:pt-0">
+                    {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                  </span>
+                  <span className="whitespace-nowrap text-stone-500 md:text-stone-900">
+                    {when(u.uploaded_at)}
+                    <span className="md:hidden"> · {u.uploaded_by?.name}</span>
+                  </span>
+                  <span className="font-medium md:font-normal">{u.kind}</span>
+                  <span className="hidden truncate md:block">{u.file_name}</span>
+                  <span className="hidden truncate md:block">{u.uploaded_by?.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge variant={s.variant}>{s.label}</Badge>
+                    {u.decided_by && u.status !== "awaiting" && (
+                      <span className="text-xs text-stone-500">by {u.decided_by.name}</span>
                     )}
-                  </FragmentRow>
-                );
-              })}
-            </tbody>
-          </table>
+                  </span>
+                </button>
+                {isOpen && <Detail upload={u} onDone={() => setOpen(null)} />}
+              </div>
+            );
+          })}
         </div>
       )}
     </section>
   );
 }
 
-function FragmentRow({ children }) {
-  return <>{children}</>;
-}

@@ -48,7 +48,7 @@ function Members() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
               <PopoverTrigger asChild>
-                <Button className="text-sm flex-1 sm:flex-none">
+                <Button size="sm" className="text-sm">
                   <User className="h-4 w-4 mr-2" /> New Member <ChevronDown className="ml-2 h-4 w-4" />
                 </Button>
               </PopoverTrigger>
