@@ -3,7 +3,8 @@ import { SACCO_CONFIG } from "@/lib/sacco-config";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { endSession } from "@/lib/signout";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
@@ -174,7 +175,7 @@ function UserMenu() {
             <p className="truncate text-sm font-medium text-stone-900">{name}</p>
             <p className="truncate text-xs text-stone-500">{user.member_no}{user.email ? ` · ${user.email}` : ""}</p>
           </div>
-                    <button type="button" onClick={() => signOut({ callbackUrl: "/login" })} className="flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+                    <button type="button" onClick={() => endSession(data?.user?.token)} className="flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-red-600 hover:bg-red-50">
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         </div>

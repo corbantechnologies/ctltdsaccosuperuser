@@ -293,7 +293,7 @@ export default function ReferenceIntegrityPage() {
                 <p className="text-xs font-semibold text-emerald-700 mb-2">
                   Recent Fixes Applied ({recentFixes.length}):
                 </p>
-                <div className="max-h-40 overflow-y-auto space-y-1">
+                <div className="space-y-1">
                   {recentFixes.map((f, i) => (
                     <div key={i} className="text-[11px] font-mono text-stone-600 flex justify-between bg-stone-50 p-1.5 rounded">
                       <span className="truncate">{f.old_reference}</span>
