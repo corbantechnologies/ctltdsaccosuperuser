@@ -44,6 +44,7 @@ import {
   Wallet,
   Wrench,
   X as XIcon,
+  RotateCcw,
 } from "lucide-react";
 import SupportCount from "@/components/support/SupportCount";
 import SetupModeBanner from "@/components/setupmode/SetupModeBanner";
@@ -84,6 +85,7 @@ const getSections = () => [
       { label: "Setup Mode", href: "/superuser/setup-mode", icon: Wrench },
       { label: "Audit Logs", href: "/superuser/logs", icon: History },
       { label: "Reference Integrity", href: "/superuser/reference-integrity", icon: ShieldCheck },
+      { label: "Selective Reset", href: "/superuser/reset", icon: RotateCcw },
     ],
   },
   {
