@@ -1,5 +1,6 @@
 import axios from "axios";
 import { signOut } from "next-auth/react";
+import { requestEnded, requestStarted, writeSucceeded } from "@/lib/pendingRequests";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
@@ -35,7 +36,24 @@ function handleExpiredSession(error) {
 }
 
 function withSessionHandling(instance) {
-  instance.interceptors.response.use((response) => response, handleExpiredSession);
+  instance.interceptors.request.use((config) => {
+    if (typeof window !== "undefined") requestStarted();
+    return config;
+  });
+  instance.interceptors.response.use(
+    (response) => {
+      if (typeof window !== "undefined") {
+        requestEnded();
+        const method = String(response?.config?.method || "get").toLowerCase();
+        if (method !== "get" && method !== "head" && method !== "options") writeSucceeded();
+      }
+      return response;
+    },
+    (error) => {
+      if (typeof window !== "undefined") requestEnded();
+      return handleExpiredSession(error);
+    }
+  );
   return instance;
 }
 
