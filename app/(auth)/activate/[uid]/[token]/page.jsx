@@ -58,7 +58,7 @@ function AccountActivation() {
                 toast?.success("Account Activated Successfully!");
                 router.push("/login");
               } catch (error) {
-                toast?.error("Failed to activate account!");
+                toast?.error(error?.response?.data?.password?.[0] || "Failed to activate account!");
               } finally {
                 setLoading(false);
               }
