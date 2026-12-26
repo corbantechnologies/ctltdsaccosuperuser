@@ -17,6 +17,10 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { CheckCircle, Clock, Search } from "lucide-react";
 import Link from "next/link";
+import toast from "react-hot-toast";
+import useAxiosAuth from "@/hooks/authentication/useAxiosAuth";
+import { sendActivationLink } from "@/services/members";
+import { confirmToast } from "@/lib/confirm-toast";
 
 const getPageNumbers = (currentPage, totalPages) => {
   return [currentPage];
@@ -31,6 +35,21 @@ function SaccoMembersTable({ members }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 50;
+  const token = useAxiosAuth();
+  const [sendingFor, setSendingFor] = useState(null);
+
+  const sendLink = async (member) => {
+    if (!(await confirmToast(`Send a new activation link to ${member.first_name} ${member.last_name} (${member.email})?`))) return;
+    setSendingFor(member.member_no);
+    try {
+      const res = await sendActivationLink(member.member_no, token);
+      toast.success(res?.detail || "Activation link sent.");
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Could not send the link.");
+    } finally {
+      setSendingFor(null);
+    }
+  };
 
   // Filter members by search term and status
   const filteredMembers =
@@ -161,16 +180,27 @@ function SaccoMembersTable({ members }) {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Button variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            router.push(
-                              `${baseRoute}/${member?.member_no}`
-                            );
-                          }}
-                        >
-                          Manage
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          <Button variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              router.push(
+                                `${baseRoute}/${member?.member_no}`
+                              );
+                            }}
+                          >
+                            Manage
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!member?.email || sendingFor === member?.member_no}
+                            title={member?.email ? `Send a new activation link to ${member.email}` : "No email on file"}
+                            onClick={() => sendLink(member)}
+                          >
+                            Send link
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
