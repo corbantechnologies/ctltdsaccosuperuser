@@ -114,3 +114,6 @@ export const forgotPassword = async (values) => {
 export const passwordReset = async (values) => {
   await apiActions?.post(`/api/v1/auth/password/reset-password/`, values);
 };
+// Send one person a fresh activation link (also lets them set a new password).
+export const sendActivationLink = async (member_no, token) =>
+  (await apiActions.post(`/api/v1/auth/member/${member_no}/send-activation/`, {}, token)).data;

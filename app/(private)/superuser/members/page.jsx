@@ -2,6 +2,7 @@
 
 import LoadingSpinner from "@/components/general/LoadingSpinner";
 import SaccoMembersTable from "@/components/members/SaccoMembersTable";
+import PortalAddressWarning from "@/components/members/PortalAddressWarning";
 import StatsCard from "@/components/saccoadmin/StatsCard";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,6 +103,7 @@ function Members() {
         </div>
 
         {/* Members Table */}
+        <PortalAddressWarning />
         <SaccoMembersTable members={members} refetchMembers={refetchMembers} hideManageAction={true} />
 
         {/* Member Create Modals */}

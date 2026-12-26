@@ -1,5 +1,6 @@
 "use client";
 
+import PortalAddressWarning from "@/components/members/PortalAddressWarning";
 import React, { useState } from "react";
 import { useFetchMember, useFetchMembers } from "@/hooks/members/actions";
 import { useFetchSavingsTypes } from "@/hooks/savingtypes/actions";
@@ -68,6 +69,7 @@ export default function SaccoAdminDashboard() {
 
   return (
     <div className="w-full space-y-8">
+      <PortalAddressWarning />
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
